@@ -68,12 +68,32 @@ async function restore(docs){const names=Object.keys(docs).filter(n=>NAMES.inclu
  if(navigator.onLine&&USER){const del=NAMES.filter(n=>!names.includes(n));if(del.length)await wait(sb.from('docs').delete().eq('user_id',USER.id).in('name',del),8000);await push();}
  startApp(true);}
 /* Excel: libreria caricata solo quando serve */
-async function xlsx(sheets,file){try{if(!window.XLSX)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='xlsx.full.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});
- const wb=XLSX.utils.book_new();
- sheets.forEach(sh=>{const rows=sh.rows.map(r=>r.map(c=>c&&typeof c==='object'&&'e' in c?c.e:c));const ws=XLSX.utils.aoa_to_sheet(rows);
-  sh.rows.forEach((r,i)=>r.forEach((c,j)=>{if(c&&typeof c==='object'&&'e' in c){const ref=XLSX.utils.encode_cell({r:i,c:j});if(ws[ref])ws[ref].z='#,##0.00 "€"';}}));
-  if(sh.cols)ws['!cols']=sh.cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,String(sh.name).slice(0,31));});
- XLSX.writeFile(wb,file);}catch(e){console.error(e);alert('Non riesco a creare l’Excel. Serve internet la prima volta.');}}
+const XB={style:'thin',color:{argb:'FFDDD6C8'}},XBR={top:XB,left:XB,bottom:XB,right:XB},EURF='#,##0.00 "€";[Red]-#,##0.00 "€"';
+const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+const XS={title:{font:{name:'Calibri',size:22,bold:true,color:{argb:'FF1F1B16'}},alignment:{vertical:'middle'}},
+ sub:{font:{name:'Calibri',size:10,italic:true,color:{argb:'FF8A8478'}}},
+ th:{font:{name:'Calibri',size:10,bold:true,color:{argb:'FF6E675D'}},fill:xf('EFEADF'),border:XBR,alignment:{vertical:'middle'}},
+ td:{font:{name:'Calibri',size:11,color:{argb:'FF1F1B16'}},border:XBR,alignment:{vertical:'middle'}},
+ tdc:{font:{name:'Calibri',size:11},border:XBR,alignment:{horizontal:'center'}},
+ mut:{font:{name:'Calibri',size:10,italic:true,color:{argb:'FF8A8478'}},border:XBR,numFmt:EURF},
+ dot:{font:{name:'Calibri',size:11,color:{argb:'FFC9C2B4'}},border:XBR,alignment:{horizontal:'right'}},
+ eur:{font:{name:'Calibri',size:11,color:{argb:'FF1F1B16'}},border:XBR,numFmt:EURF},
+ eurg:{font:{name:'Calibri',size:11,color:{argb:'FF2E7D32'}},border:XBR,numFmt:EURF},
+ eurr:{font:{name:'Calibri',size:11,color:{argb:'FFB23B2E'}},border:XBR,numFmt:EURF},
+ tot:{font:{name:'Calibri',size:11,bold:true},fill:xf('F4EFE6'),border:{top:{style:'medium',color:{argb:'FF1F1B16'}},bottom:XB,left:XB,right:XB}},
+ toteur:{font:{name:'Calibri',size:11,bold:true},fill:xf('F4EFE6'),numFmt:EURF,border:{top:{style:'medium',color:{argb:'FF1F1B16'}},bottom:XB,left:XB,right:XB}}};
+[['sec','1F1B16'],['sec-e','2E7D32'],['sec-u','B23B2E'],['sec-g','B8862E'],['sec-p','6A3F6E'],['sec-c','1F5470'],['sec-f','C4552D']].forEach(([k,c])=>{XS[k]={font:{name:'Calibri',size:12,bold:true,color:{argb:'FFFFFFFF'}},fill:xf(c),alignment:{vertical:'middle'}};XS[k+'-eur']=Object.assign({},XS[k],{numFmt:EURF,alignment:{horizontal:'right',vertical:'middle'}});});
+async function xlsx(sheets,file){try{if(!window.ExcelJS)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='exceljs.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});
+ const wb=new ExcelJS.Workbook();wb.creator='manfreda.finanza';
+ sheets.forEach(sh=>{const ws=wb.addWorksheet(String(sh.name).slice(0,31),{views:[{showGridLines:false}],properties:{tabColor:sh.tab?{argb:'FF'+sh.tab}:undefined,defaultRowHeight:19}});
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}};
+  (sh.cols||[]).forEach((w,i)=>{ws.getColumn(i+1).width=w;});
+  sh.rows.forEach((row,ri)=>{(row||[]).forEach((c,ci)=>{if(!c)return;const st=XS[c.s]||XS[typeof c.v==='number'?'eur':'td'];const span=c.span||1;
+    for(let k=0;k<span;k++){const cell=ws.getCell(ri+1,ci+1+k);if(k===0)cell.value=c.v===undefined?null:c.v;Object.keys(st).forEach(p=>{cell[p]=JSON.parse(JSON.stringify(st[p]));});}
+    if(span>1)ws.mergeCells(ri+1,ci+1,ri+1,ci+span);});
+   const h=(sh.h||{})[ri];ws.getRow(ri+1).height=h||(row&&row.some(c=>c&&/^sec/.test(c.s||''))?22:19);});});
+ const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=file;document.body.appendChild(a);a.click();a.remove();}
+ catch(e){console.error(e);alert('Non riesco a creare l’Excel. Serve internet la prima volta.');}}
 /* aggiornamenti fatti da un altro dispositivo: ricarico quando torni sull'app */
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!APP||Date.now()-LASTPULL<60000)return;
  if(Object.keys(C).some(n=>C[n].dirty)){push();return;}const ch=await pull();if(ch)startApp(true);});

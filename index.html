@@ -59,7 +59,21 @@ addEventListener('message',e=>{if(!APP||e.source!==APP.contentWindow)return;cons
  if(d.t==='mf-get'){const out={};NAMES.forEach(n=>{if(C[n])out[n]=C[n].data});e.source.postMessage({t:'mf-res',id:d.id,v:out},'*');setTimeout(()=>tell(navigator.onLine?(Object.keys(C).some(n=>C[n].dirty)?'sync':'ok'):'off'),500);if(Object.keys(C).some(n=>C[n].dirty))schedulePush();}
  if(d.t==='mf-set'&&NAMES.includes(d.name)){C[d.name]={data:d.data,at:Date.now(),dirty:1};saveC();schedulePush();}
  if(d.t==='mf-backup'){const blob=new Blob([JSON.stringify({app:'manfreda.finanza',creato:new Date().toISOString(),docs:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,v.data]))},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='manfreda-finanza-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();}
+ if(d.t==='mf-restore'&&d.docs){restore(d.docs);}
+ if(d.t==='mf-xlsx'&&Array.isArray(d.sheets)){xlsx(d.sheets,d.file||'manfreda-finanza.xlsx');}
  if(d.t==='mf-logout'){logout();}});
+/* ripristino da backup: sostituisce tutti i documenti */
+async function restore(docs){const names=Object.keys(docs).filter(n=>NAMES.includes(n));if(!names.includes('shell'))return;
+ C={};names.forEach(n=>{C[n]={data:docs[n],at:Date.now(),dirty:1};});saveC();tell('sync');
+ if(navigator.onLine&&USER){const del=NAMES.filter(n=>!names.includes(n));if(del.length)await wait(sb.from('docs').delete().eq('user_id',USER.id).in('name',del),8000);await push();}
+ startApp(true);}
+/* Excel: libreria caricata solo quando serve */
+async function xlsx(sheets,file){try{if(!window.XLSX)await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='xlsx.full.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});
+ const wb=XLSX.utils.book_new();
+ sheets.forEach(sh=>{const rows=sh.rows.map(r=>r.map(c=>c&&typeof c==='object'&&'e' in c?c.e:c));const ws=XLSX.utils.aoa_to_sheet(rows);
+  sh.rows.forEach((r,i)=>r.forEach((c,j)=>{if(c&&typeof c==='object'&&'e' in c){const ref=XLSX.utils.encode_cell({r:i,c:j});if(ws[ref])ws[ref].z='#,##0.00 "€"';}}));
+  if(sh.cols)ws['!cols']=sh.cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,String(sh.name).slice(0,31));});
+ XLSX.writeFile(wb,file);}catch(e){console.error(e);alert('Non riesco a creare l’Excel. Serve internet la prima volta.');}}
 /* aggiornamenti fatti da un altro dispositivo: ricarico quando torni sull'app */
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!APP||Date.now()-LASTPULL<60000)return;
  if(Object.keys(C).some(n=>C[n].dirty)){push();return;}const ch=await pull();if(ch)startApp(true);});

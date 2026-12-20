@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>manfreda.finanza</title>
+<meta name="theme-color" content="#F4F1EA">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#F4F1EA;color:#1F1B16;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}
+.gate{min-height:100%;display:grid;place-items:center;padding:24px}
+.box{width:100%;max-width:380px;background:#FFFDF9;border:1px solid #E6E0D4;border-radius:20px;padding:28px 26px}
+.logo{font-weight:700;font-size:24px;letter-spacing:-.01em;margin-bottom:4px}.logo i{font-style:normal;color:#C4552D}
+.sub{color:#6E675D;font-size:13px;margin-bottom:20px}
+label{display:block;font-size:12px;color:#6E675D;margin:12px 0 4px}
+input{width:100%;border:1px solid #E6E0D4;border-radius:12px;padding:12px;font:15px inherit;font-family:inherit;background:#fff}
+button{width:100%;margin-top:18px;border:0;border-radius:12px;padding:13px;font:600 15px inherit;font-family:inherit;background:#1F1B16;color:#fff;cursor:pointer}
+button.lnk{background:none;color:#6A3F6E;margin-top:10px;padding:6px;font-weight:600;font-size:13px}
+.msg{font-size:13px;margin-top:12px;min-height:18px}.msg.err{color:#B23B2E}.msg.ok{color:#2E7D32}
+.load{display:flex;flex-direction:column;align-items:center;gap:8px;color:#6E675D;font-size:13px}.load b{font-size:26px;color:#1F1B16}
+</style></head><body>
+<div class="gate" id="gate"><div class="load"><b>manfreda<span style="color:#C4552D">.</span>finanza</b><span id="lmsg">Apro l’app…</span></div></div>
+<iframe id="app" title="manfreda.finanza"></iframe>
+<script src="supabase.js"></script>
+<script>
+(function(){
+const URL_='https://kjcgfynftptmeehmhgiq.supabase.co',KEY='sb_publishable_s3Yz-lvQIIl7APkklF1_dg_FpsRayyv';
+const NAMES=['shell','sec_fatture','sec_personale','sec_casa','sec_investimenti','sec_patrimonio'];
+const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error(e)}},del:k=>{try{localStorage.removeItem(k)}catch(_){}}};
+/* copia locale: {name:{data,at,dirty}} */
+let C=LS.get('mfc_docs')||{},USER=null,APP=null,PUSHING=false,PT=null,LASTPULL=0;
+const saveC=()=>LS.set('mfc_docs',C);
+const tell=v=>{try{APP&&APP.contentWindow.postMessage({t:'mf-sync',v},'*')}catch(_){}};
+const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r('__to'),ms))]);
+async function pull(){ if(!navigator.onLine||!USER)return false;
+ const r=await wait(sb.from('docs').select('name,data,updated_at'),8000);if(r==='__to'||r.error)return false;
+ let changed=false;(r.data||[]).forEach(row=>{const l=C[row.name];const at=Date.parse(row.updated_at);if(!l||(!l.dirty&&at>(l.at||0))){C[row.name]={data:row.data,at};changed=true;}});
+ saveC();LASTPULL=Date.now();return changed;}
+async function push(){ if(PUSHING)return;const dirty=Object.keys(C).filter(n=>C[n].dirty);if(!dirty.length){tell('ok');return;}
+ if(!navigator.onLine||!USER){tell('off');return;}
+ PUSHING=true;tell('sync');
+ try{const rows=dirty.map(n=>({user_id:USER.id,name:n,data:C[n].data,updated_at:new Date().toISOString()}));
+  const r=await wait(sb.from('docs').upsert(rows,{onConflict:'user_id,name'}).select('name,updated_at'),12000);
+  if(r==='__to'||r.error)throw (r.error||new Error('timeout'));
+  (r.data||[]).forEach(x=>{if(C[x.name]){C[x.name].at=Date.parse(x.updated_at);delete C[x.name].dirty;}});saveC();tell('ok');}
+ catch(e){console.error(e);tell('err');clearTimeout(PT);PT=setTimeout(push,15000);}
+ PUSHING=false;if(Object.keys(C).some(n=>C[n].dirty)){clearTimeout(PT);PT=setTimeout(push,1500);}}
+function schedulePush(){clearTimeout(PT);PT=setTimeout(push,800);}
+addEventListener('online',()=>{push();});
+addEventListener('offline',()=>tell('off'));
+/* richieste dall'app */
+addEventListener('message',e=>{if(!APP||e.source!==APP.contentWindow)return;const d=e.data||{};
+ if(d.t==='mf-get'){const out={};NAMES.forEach(n=>{if(C[n])out[n]=C[n].data});e.source.postMessage({t:'mf-res',id:d.id,v:out},'*');setTimeout(()=>tell(navigator.onLine?(Object.keys(C).some(n=>C[n].dirty)?'sync':'ok'):'off'),500);if(Object.keys(C).some(n=>C[n].dirty))schedulePush();}
+ if(d.t==='mf-set'&&NAMES.includes(d.name)){C[d.name]={data:d.data,at:Date.now(),dirty:1};saveC();schedulePush();}
+ if(d.t==='mf-backup'){const blob=new Blob([JSON.stringify({app:'manfreda.finanza',creato:new Date().toISOString(),docs:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,v.data]))},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='manfreda-finanza-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();}
+ if(d.t==='mf-logout'){logout();}});
+/* aggiornamenti fatti da un altro dispositivo: ricarico quando torni sull'app */
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!APP||Date.now()-LASTPULL<60000)return;
+ if(Object.keys(C).some(n=>C[n].dirty)){push();return;}const ch=await pull();if(ch)startApp(true);});
+/* codice dell'app: cifrato, la chiave arriva solo a chi è autorizzato */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function getKey(){let k=LS.get('mfc_k');if(navigator.onLine){const r=await wait(sb.from('app_key').select('k').eq('id',1).maybeSingle(),8000);if(r!=='__to'&&!r.error){if(r.data&&r.data.k){k=r.data.k;LS.set('mfc_k',k);}else{LS.del('mfc_k');return null;}}}return k;}
+async function getBundle(){const r=await fetch('app.bin',{cache:'no-cache'}).catch(()=>null)||await caches.match('app.bin');if(!r||!r.ok)throw new Error('bundle');return new Uint8Array(await r.arrayBuffer());}
+async function decrypt(k,buf){const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+ const ds=new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip')));return await ds.text();}
+let HTML=null;
+async function startApp(reload){if(!HTML)return;APP=$('app');APP.style.display='block';$('gate').style.display='none';
+ APP.srcdoc=HTML.replace('<head>','<head><script>window.MF_BRIDGE=1<\/script>');}
+async function open_(){ $('lmsg').textContent='Apro l’app…';
+ try{const k=await getKey();if(!k){showGate('Questo account non è autorizzato ad aprire l’app.','err');return;}
+  if(navigator.onLine)await pull();
+  HTML=await decrypt(k,await getBundle());startApp();}
+ catch(e){console.error(e);showGate('Non riesco ad aprire l’app. Se è la prima volta su questo dispositivo serve internet.','err');}}
+function showGate(msg,cls){APP&&(APP.style.display='none');$('gate').style.display='grid';
+ $('gate').innerHTML=`<form class="box" id="lf"><div class="logo">manfreda<i>.</i>finanza</div><div class="sub">Accedi per aprire i tuoi conti.</div>
+ <label for="em">Email</label><input id="em" type="email" autocomplete="username" required value="${(LS.get('mfc_email')||'').replace(/"/g,'')}">
+ <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+ <button type="submit" id="go">Accedi</button><button type="button" class="lnk" id="su">Prima volta? Crea l’account</button><div class="msg ${cls||''}" id="msg">${msg||''}</div></form>`;
+ const m=(t,c)=>{$('msg').textContent=t;$('msg').className='msg '+(c||'')};
+ $('lf').onsubmit=async ev=>{ev.preventDefault();m('Accesso…');const email=$('em').value.trim(),password=$('pw').value;LS.set('mfc_email',email);
+  const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){m(error.message==='Invalid login credentials'?'Email o password non corretti.':error.message==='Email not confirmed'?'Account da confermare: scrivi a Claude che hai creato l’account.':error.message,'err');return;}
+  USER=data.user;$('gate').innerHTML='<div class="load"><b>manfreda<span style="color:#C4552D">.</span>finanza</b><span id="lmsg">Apro l’app…</span></div>';open_();};
+ $('su').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;if(!email||password.length<8){m('Scrivi email e una password di almeno 8 caratteri, poi premi di nuovo.','err');return;}
+  m('Creo l’account…');const {error}=await sb.auth.signUp({email,password});if(error){m(error.message,'err');return;}LS.set('mfc_email',email);m('Account creato. Ora prova «Accedi»: se chiede conferma, scrivilo a Claude.','ok');};}
+async function logout(){try{await sb.auth.signOut();}catch(_){}['mfc_docs','mfc_k'].forEach(LS.del);C={};HTML=null;if(APP){APP.srcdoc='';}showGate('Sei uscito.','ok');}
+async function boot(){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const {data}=await sb.auth.getSession();USER=data&&data.session?data.session.user:null;
+ if(USER){open_();}else showGate();
+ sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user)USER=s.user;});}
+boot();
+})();
+</script>
+</body></html>

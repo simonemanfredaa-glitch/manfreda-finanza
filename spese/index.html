@@ -36,9 +36,9 @@ input,select{font:inherit;color:inherit}
 /* card */
 .card{background:#FFFDF9;border:1px solid #E6E0D4;border-radius:18px;margin-bottom:12px;overflow:hidden}
 .cp{padding:14px 16px}.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #EEE8DD}.ch b{font:600 14.5px Inter}.ch span{font:500 12px Inter;color:#8A8478}
-.kp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.kp2 .card{margin:0;padding:12px 10px;text-align:center}.kp2 b{display:block;font:600 21px 'Space Grotesk';margin-top:4px;letter-spacing:-.01em}
+.kp2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.kp2 .card{margin:0;padding:11px 8px;text-align:center;border-radius:16px}.kp2 .card.ke{border:1.5px solid #7DB380}.kp2 .card.ku{border:1.5px solid #D98A80}.kp2 b{display:block;font:600 21px 'Space Grotesk';letter-spacing:-.01em}
 .rs2{display:flex;justify-content:center;gap:8px;align-items:baseline;margin:2px 0 12px;font:500 12.5px Inter;color:#6E675D}.rs2 b{font:600 14px 'Space Grotesk'}
-.lk{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#FFFDF9;border:1px solid #E6E0D4;border-radius:16px;margin-bottom:12px;width:100%;text-align:left}.lk i{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--t);color:var(--c);flex:none}.lk div{flex:1}.lk b{display:block;font:600 14px Inter}.lk span{font:500 12px Inter;color:#8A8478}.lk>svg{color:#A39C8F}
+.lk{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#FFFDF9;border:1px solid #E6E0D4;border-radius:16px;margin-bottom:12px;width:100%;text-align:left}.lk i{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--t);color:var(--c);flex:none}.lk div{flex:1}.lk b{display:block;font:600 14px Inter}.lk span{font:500 12px Inter;color:#8A8478}.lk>svg{color:#A39C8F}
 .sh{font:700 10.5px Inter;letter-spacing:.07em;color:#8A8478;margin:6px 4px 7px;text-transform:uppercase}
 .one{display:flex;align-items:center;gap:11px;padding:10px 16px;border-bottom:1px solid #F1ECE3}.one:last-child{border-bottom:0}.one .mi{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}.one b{flex:1;font:600 14px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.one .sp{font:500 11.5px 'Space Grotesk';color:#4C6E8F;flex:none}.one .ma{font:600 14.5px 'Space Grotesk';white-space:nowrap;flex:none}.one.fx b,.one.fx .ma{color:#8A8478;font-weight:500}.one .q{color:#A39C8F;display:flex;flex:none}
 .empty{padding:22px 16px;text-align:center;color:#8A8478;font:500 13.5px Inter}
@@ -187,10 +187,10 @@ function rowHtml(x){const [c,bg]=bk(x.c),icn=x.t==='g'?'swap':(CIC[x.cat]||'dot'
  const amt=x.t==='u'?`<span class="ma ${x.f?'':'r'}">${E(-x.v)}</span>`:x.t==='e'?`<span class="ma g">${E(x.v,true)}</span>`:`<span class="ma">${E(x.v)}</span>`;
  return `<div class="one${x.f?' fx':''}"${editable(x)?` data-mv="${esc(x.id)}"`:''}><div class="mi" style="background:${bg};color:${c}">${ic(icn,16)}</div><b>${esc(String(nm).trim())}</b>${x.q?`<span class="q" title="Da inviare">${ic('cloudoff',14)}</span>`:''}${x.sp>0?`<span class="sp amt-h">+${eur(x.sp).replace(' €','')}</span>`:''}${amt}</div>`;}
 function mese(M){const mo=UI.mo,d=M.months[mo],ri=r2(d.e-d.u-d.imp),isCur=mo===now.getMonth()&&M.Y===now.getFullYear();
- let gh='';if(isCur&&M.giro){const all=M.giro.groups.flatMap(g=>g.voci),n=all.filter(v=>v.done).length;gh=`<button class="lk" data-a="giro"><i>${ic('swap',17)}</i><div><b>Giroconti per ${M.giro.nx.toLowerCase()}</b><span>${n} di ${all.length} fatti</span></div>${ic('chev',17)}</button>`;}
+ let gh='';if(isCur&&M.giro){const all=M.giro.groups.flatMap(g=>g.voci),n=all.filter(v=>v.done).length;gh=`<button class="lk" data-a="giro"><i>${ic('swap',17)}</i><div><b>Giroconti per ${M.giro.nx.toLowerCase()}</b></div>${ic('chev',17)}</button>`;}
  const L=d.L.slice().reverse();
  return `<div class="tt2"><div class="l"><h1>${MESI[mo]}</h1></div>${ny('mese')}</div>
- <div class="kp2"><div class="card"><span class="k">Entrate</span><b class="g num">${E(d.e)}</b></div><div class="card"><span class="k">Uscite</span><b class="r num">${E(d.u)}</b></div></div>
+ <div class="kp2"><div class="card ke"><b class="g num">${E(d.e)}</b></div><div class="card ku"><b class="r num">${E(d.u)}</b></div></div>
  <div class="rs2">risparmio del mese <b class="${ri>=0?'bl':'r'}">${E(ri,true)}</b></div>${gh}
  <div class="sh">Transazioni</div><div class="card">${L.length?L.map(rowHtml).join(''):'<div class="empty">Nessun movimento in questo mese</div>'}</div>`;}
 function anno(M){let te=0,tu=0;const rows=[],cu=now.getMonth();const cats={},ent={Stipendio:0,Affitto:0,Altro:0};
@@ -202,7 +202,7 @@ function anno(M){let te=0,tu=0;const rows=[],cu=now.getMonth();const cats={},ent
  const el=Object.entries(ent).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),em=el.length?el[0][1]:1;
  const ri=te-tu;
  return `<div class="tt2"><div class="l"><h1>Anno ${M.Y}</h1></div>${ny('anno')}</div>
- <div class="kp2"><div class="card"><span class="k">Entrate</span><b class="g num">${E(te)}</b></div><div class="card"><span class="k">Uscite + imposte</span><b class="r num">${E(tu)}</b></div></div>
+ <div class="kp2"><div class="card ke"><b class="g num">${E(te)}</b></div><div class="card ku"><b class="r num">${E(tu)}</b></div></div>
  <div class="rs2">risparmio dell’anno <b class="${ri>=0?'bl':'r'}">${E(ri,true)}</b></div>
  <div class="card cp" style="padding-bottom:10px"><div class="chart">${bars}</div><div class="cx">${MS.map((x,i)=>`<span class="${i===cu?'on':''}">${x}</span>`).join('')}</div></div>
  <div class="card"><table><thead><tr><th>Mese</th><th>Entrate</th><th>Uscite</th><th>Risparmio</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[0]===cu?'cur':''}" data-mo="${r[0]}"><td>${MESI[r[0]].slice(0,3)}</td><td class="g">${E(r[1])}</td><td class="r">${E(r[2])}</td><td class="${r[1]-r[2]>=0?'bl':'r'}">${E(r[1]-r[2],true)}</td></tr>`).join('')}<tr class="tot"><td>Totale</td><td class="g">${E(te)}</td><td class="r">${E(tu)}</td><td class="${ri>=0?'bl':'r'}">${E(ri,true)}</td></tr></tbody></table></div>

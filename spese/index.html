@@ -123,13 +123,13 @@ const fnum=v=>v?(+v).toFixed(2).replace('.',','):'';
 const ruR=(v,c)=>{if(c!=='Revolut')return 0;const x=Math.ceil(+(+v).toFixed(2));const r=+(x-v).toFixed(2);return r<0.005?1:r;};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* banche e categorie */
-const BK={Revolut:['#2E5F8A','#DEEAF6'],Intesa:['#385623','#E2EEDA'],Contanti:['#B8920F','#FFF2CB'],'Conto Casa':['#1F5470','#E1EBF1'],'Trade Republic':['#6A3F6E','#EFE4EF']};
+const BK={Revolut:['#2E5F8A','#DEEAF6'],Intesa:['#385623','#E2EEDA'],Contanti:['#B8920F','#FFF2CB'],'Conto Casa':['#1F5470','#E1EBF1'],'Trade Republic':['#6A3F6E','#EFE4EF'],Borse:['#8A6A4A','#F1E8DE']};
 const bk=c=>BK[String(c||'').startsWith('Revolut')?'Revolut':c]||['#6E675D','#ECE8DD'];
 const CIC={Alimenti:'cart',Ristoranti:'fork',Trasporti:'train',Regali:'gift',Regalo:'gift',Abbonamenti:'cloud',Svago:'pie',Viaggi:'plane',Abbigliamento:'shirt',Sanità:'heart',Sport:'ball',Hobby:'star',Lavoro:'doc',Casa:'house',Stipendio:'doc',Affitto:'in',Rimborso:'in',Vendita:'in',Imposte:'pct',Giroconto:'swap',Altro:'dot'};
-const LID={'Intesa':'intesa','Revolut':'revolut','Conto Casa':'bcc','Contanti':'contanti','Revolut · Varie & Co':'varie','Revolut · Spiccioli':'spiccioli','Trade Republic':'fondo'};
+const LID={'Borse':'_borse','Intesa':'intesa','Revolut':'revolut','Conto Casa':'bcc','Contanti':'contanti','Revolut · Varie & Co':'varie','Revolut · Spiccioli':'spiccioli','Trade Republic':'fondo'};
 const SCOL={intesa:'#385623',revolut:'#2E5F8A',scorta:'#2E5F8A',varie:'#2E5F8A',spiccioli:'#2E5F8A',contanti:'#B8920F',bcc:'#1F5470',imposte:'#C4552D',fondo:'#6A3F6E',pac:'#6A3F6E',oro:'#C9A45C',btc:'#E08A2E',bondora:'#5E8C3A'};
 const SGR={Fatture:['imposte'],Spese:['revolut','intesa','contanti','scorta','varie','spiccioli'],Casa:['bcc']};
-const CONTI_G=['Intesa','Revolut','Revolut · Varie & Co','Revolut · Spiccioli','Conto Casa','Contanti'];
+const CONTI_G=['Intesa','Revolut','Revolut · Varie & Co','Revolut · Spiccioli','Conto Casa','Contanti','Borse'];
 /* stato */
 let USER=null,V=LS.get('sp_view'),OPS=LS.get('sp_ops')||[],Q=LS.get('sp_q')||[];
 const now=new Date();

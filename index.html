@@ -30,6 +30,7 @@ button.lnk{background:none;color:#6A3F6E;margin-top:10px;padding:6px;font-weight
 (function(){
 const URL_='https://kjcgfynftptmeehmhgiq.supabase.co',KEY='sb_publishable_s3Yz-lvQIIl7APkklF1_dg_FpsRayyv';
 const NAMES=['shell','sec_fatture','sec_personale','sec_casa','sec_investimenti','sec_patrimonio'];
+const MOBN=['mob_ops','mob_view'];/* app del telefono: mob_ops lo scrive solo il telefono, mob_view solo il computer */
 const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error(e)}},del:k=>{try{localStorage.removeItem(k)}catch(_){}}};
@@ -56,8 +57,8 @@ addEventListener('online',()=>{push();});
 addEventListener('offline',()=>tell('off'));
 /* richieste dall'app */
 addEventListener('message',e=>{if(!APP||e.source!==APP.contentWindow)return;const d=e.data||{};
- if(d.t==='mf-get'){const out={};NAMES.forEach(n=>{if(C[n])out[n]=C[n].data});e.source.postMessage({t:'mf-res',id:d.id,v:out},'*');setTimeout(()=>tell(navigator.onLine?(Object.keys(C).some(n=>C[n].dirty)?'sync':'ok'):'off'),500);if(Object.keys(C).some(n=>C[n].dirty))schedulePush();}
- if(d.t==='mf-set'&&NAMES.includes(d.name)){C[d.name]={data:d.data,at:Date.now(),dirty:1};saveC();schedulePush();}
+ if(d.t==='mf-get'){const out={};NAMES.concat(MOBN).forEach(n=>{if(C[n])out[n]=C[n].data});e.source.postMessage({t:'mf-res',id:d.id,v:out},'*');setTimeout(()=>tell(navigator.onLine?(Object.keys(C).some(n=>C[n].dirty)?'sync':'ok'):'off'),500);if(Object.keys(C).some(n=>C[n].dirty))schedulePush();}
+ if(d.t==='mf-set'&&(NAMES.includes(d.name)||d.name==='mob_view')){C[d.name]={data:d.data,at:Date.now(),dirty:1};saveC();schedulePush();}
  if(d.t==='mf-backup'){const blob=new Blob([JSON.stringify({app:'manfreda.finanza',creato:new Date().toISOString(),docs:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,v.data]))},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='manfreda-finanza-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();}
  if(d.t==='mf-restore'&&d.docs){restore(d.docs);}
  if(d.t==='mf-xlsx'&&Array.isArray(d.sheets)){xlsx(d.sheets,d.file||'manfreda-finanza.xlsx');}

@@ -90,10 +90,10 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 
 body.lock{overflow:hidden}
 .fld{width:100%;text-align:left}.fld.op{border-color:var(--c);box-shadow:0 0 0 3px var(--t)}.fld .cv{transition:transform .2s}.fld.op .cv{transform:rotate(180deg)}
-.dd{border:1px solid #E1DACD;border-radius:14px;background:#fff;margin:-4px 0 9px;overflow:auto;max-height:300px;box-shadow:0 10px 24px rgba(0,0,0,.08);animation:ddIn .2s cubic-bezier(.2,.8,.2,1)}
+.pw{position:relative}.pw.op{z-index:6}.dd{position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:6;border:1px solid #E1DACD;border-radius:14px;background:#fff;overflow:auto;max-height:290px;box-shadow:0 18px 40px rgba(0,0,0,.18);animation:ddIn .2s cubic-bezier(.2,.8,.2,1)}
 .dd button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid #F4EFE6;font:500 15px Inter;text-align:left}.dd button:last-child{border:0}.dd button.on{color:var(--c);font-weight:600}.dd button svg{color:#8A8478}.dd button.on svg{color:var(--c)}
 @keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.calp{border:1px solid #E1DACD;border-radius:16px;background:#fff;margin:-4px 0 9px;padding:10px 10px 12px;animation:ddIn .2s cubic-bezier(.2,.8,.2,1)}
+.calp{position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:6;border:1px solid #E1DACD;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:10px 10px 12px;animation:ddIn .2s cubic-bezier(.2,.8,.2,1)}
 .calh{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.calh b{font:600 15.5px Inter}.calh button{width:34px;height:34px;border-radius:10px;border:1px solid #E1DACD;display:flex;align-items:center;justify-content:center;color:#3A342C}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal span{font:600 11px Inter;color:#A39C8F;padding:4px 0}.cal button{font:500 15px 'Space Grotesk';height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.cal button.t{border:1.5px solid var(--c);color:var(--c);font-weight:600}.cal button.s{background:var(--c);color:#fff;font-weight:600}
 .calq{display:flex;gap:8px;justify-content:center;margin-top:10px}.calq button{border:1px solid #E1DACD;border-radius:11px;padding:8px 14px;font:600 13px Inter}
@@ -231,8 +231,8 @@ function nwEdit(id){const M=model();let it=null;for(let i=0;i<12&&!it;i++)it=M.m
 const dlab=d=>{const td=new Date(),p=d.split('-').map(Number),x=new Date(p[0],p[1]-1,p[2]);const y=new Date(td);y.setDate(td.getDate()-1);const same=(a,b)=>a.toDateString()===b.toDateString();
  const s=x.toLocaleDateString('it-IT',{day:'numeric',month:'long'});return same(x,td)?'Oggi, '+s:same(x,y)?'Ieri, '+s:x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});};
 function picker(name,icn,label,ph,opts,cur,icf){const op=UI.pick===name;
- return `<button class="fld${op?' op':''}" data-pick="${name}">${ic(icn)}<span class="${label?'':'pz'}">${esc(label||ph)}</span><span class="cv" style="flex:none;display:flex;color:#8A8478">${ic('chevd',17)}</span></button>`+
- (op?`<div class="dd">${opts.map(o=>`<button data-opt="${esc(o)}" class="${o===cur?'on':''}">${icf?ic(icf(o),16):''}${esc(o)}${o===cur?`<span style="margin-left:auto;display:flex">${ic('check',15,2.4)}</span>`:''}</button>`).join('')}</div>`:'');}
+ return `<div class="pw${op?' op':''}"><button class="fld${op?' op':''}" data-pick="${name}">${ic(icn)}<span class="${label?'':'pz'}">${esc(label||ph)}</span><span class="cv" style="flex:none;display:flex;color:#8A8478">${ic('chevd',17)}</span></button>`+
+ (op?`<div class="dd">${opts.map(o=>`<button data-opt="${esc(o)}" class="${o===cur?'on':''}">${icf?ic(icf(o),16):''}${esc(o)}${o===cur?`<span style="margin-left:auto;display:flex">${ic('check',15,2.4)}</span>`:''}</button>`).join('')}</div>`:'')+'</div>';}
 function calHtml(){const W=UI.nw,c=UI.cal,sel=W.data,td=iso(new Date());const first=new Date(c.y,c.m,1),off=(first.getDay()+6)%7,days=new Date(c.y,c.m+1,0).getDate();
  let g='LMMGVSD'.split('').map(x=>`<span>${x}</span>`).join('');for(let i=0;i<off;i++)g+='<i></i>';
  for(let d=1;d<=days;d++){const k=iso(new Date(c.y,c.m,d));g+=`<button data-day="${k}" class="${k===sel?'s':k===td?'t':''}">${d}</button>`;}
@@ -247,7 +247,7 @@ function nuovoHtml(){const W=UI.nw,t=W.t,v=pnum(W.v),sp=t==='u'&&v?ruR(v,W.conto
  if(t==='g')f=picker('da','bank',W.da?'Da · '+W.da:'','Da quale conto',CONTI_G,W.da,bic)+`<div class="swp">${ic('swap',18)}</div>`+picker('a','bank',W.a?'A · '+W.a:'','Verso quale conto',CONTI_G,W.a,bic);
  else f=picker('conto','bank',W.conto,'Conto',t==='u'?cu:ce,W.conto,bic)+picker('cat',CIC[W.cat]||(t==='u'?'cart':'in'),W.cat,'Categoria',t==='u'?ku:ke,W.cat,cic);
  f+=`<label class="fld">${ic('note')}<input type="text" data-f="nota" placeholder="Descrizione" value="${esc(W.nota)}" autocomplete="off"></label>`;
- f+=`<button class="fld${UI.pick==='data'?' op':''}" data-pick="data">${ic('cal')}<span>${dlab(W.data)}</span><span class="cv" style="flex:none;display:flex;color:#8A8478">${ic('chevd',17)}</span></button>`+(UI.pick==='data'?calHtml():'');
+ f+=`<div class="pw${UI.pick==='data'?' op':''}"><button class="fld${UI.pick==='data'?' op':''}" data-pick="data">${ic('cal')}<span>${dlab(W.data)}</span><span class="cv" style="flex:none;display:flex;color:#8A8478">${ic('chevd',17)}</span></button>`+(UI.pick==='data'?calHtml():'')+'</div>';
  if(t!=='g'&&!ed)f+=`<label class="fld">${ic('list')}<input type="text" data-f="note" placeholder="Note" value="${esc(W.note)}" autocomplete="off"></label>`;
  if(t==='g')f+=`<div class="note">Non è una spesa: sposta soldi tra i tuoi conti e aggiorna i saldi.</div>`;
  if(ed)f+=`<button class="del" data-a="delmov">${ic('x',16,2.2)}Elimina movimento</button>`;
@@ -256,7 +256,8 @@ function nuovoHtml(){const W=UI.nw,t=W.t,v=pnum(W.v),sp=t==='u'&&v?ruR(v,W.conto
  <div class="seg">${[['u','Uscita'],['e','Entrata'],['g','Giroconto']].map(([k,l])=>`<button data-nt="${k}" class="${k===t?'on':''}">${l}</button>`).join('')}</div>
  <div class="amt2"><div class="amw"><input id="nv" inputmode="decimal" placeholder="0,00" size="${Math.max(4,String(W.v||'').length)}" value="${esc(W.v)}" class="num ${t==='e'?'g':''}" autocomplete="off"><small class="num">€</small></div><span class="k" id="nsp">${sp?'+'+eur(sp)+' negli spiccioli':''}</span></div>
  ${f}<button class="btn ${t==='e'?'gr':t==='g'?'dk':''}" data-a="savemov" id="nbt">${bl}${v&&!ed?' · '+eur(v):''}</button></div>`;}
-function redrawSheet(){const sh=$('sheet');if(!sh)return;const b=sh.querySelector('.shb'),st=b?b.scrollTop:0;sh.innerHTML=sheetHtml();const b2=sh.querySelector('.shb');if(b2)b2.scrollTop=st;}
+function redrawSheet(){const sh=$('sheet');if(!sh)return;const b=sh.querySelector('.shb'),st=b?b.scrollTop:0;sh.innerHTML=sheetHtml();const b2=sh.querySelector('.shb');if(b2)b2.scrollTop=st;placePop(sh);}
+function placePop(sh){const p=sh.querySelector('.dd,.calp');if(!p)return;const r=p.getBoundingClientRect(),box=sh.getBoundingClientRect();if(r.bottom>box.bottom-8){const f=p.parentElement.getBoundingClientRect();if(f.top-r.height-4>box.top+60){p.style.top='auto';p.style.bottom='calc(100% - 4px)';}else{p.style.maxHeight=Math.max(160,box.bottom-8-r.top)+'px';p.style.overflow='auto';}}}
 /* render */
 function render(){if(!USER)return;const M=model();document.body.classList.toggle('hid',UI.hide);
  const body=UI.view==='anno'?anno(M):UI.view==='giro'?giro(M):mese(M);
@@ -286,6 +287,7 @@ function saveMov(){const W=UI.nw,v=pnum(W.v);if(!v){toast('Scrivi un importo');$
  addOp({k:'add',mov});closeSheet();UI.view='mese';UI.mo=mov.m;render();
  toast((W.t==='u'?'Uscita salvata':W.t==='e'?'Entrata salvata':'Giroconto salvato')+(mov.m!==now.getMonth()?' in '+MESI[mov.m].toLowerCase():''));}
 document.addEventListener('click',e=>{const t=e.target;
+ if(UI.pick&&!t.closest('.pw')){UI.pick=null;redrawSheet();if(!t.closest('[data-a],[data-nt]'))return;}
  const a=t.closest('[data-a]');const A=a&&a.dataset.a;
  if(A==='eye'){UI.hide=!UI.hide;LS.set('sp_hide',UI.hide);document.body.classList.toggle('hid',UI.hide);return;}
  if(A==='saldi'){UI.sal='Spese';openSheet('saldi');return;}

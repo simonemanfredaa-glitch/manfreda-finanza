@@ -241,7 +241,7 @@ function calHtml(){const W=UI.nw,c=UI.cal,sel=W.data,td=iso(new Date());const fi
 function nuovoHtml(){const W=UI.nw,t=W.t,v=pnum(W.v),sp=t==='u'&&v?ruR(v,W.conto):0,ed=W.mode==='edit';
  const tit=(ed?'Modifica ':(t==='g'?'Nuovo ':'Nuova '))+(t==='u'?'uscita':t==='e'?'entrata':'giroconto');
  const cu=(V&&V.conti_u)||['Intesa','Revolut','Revolut · Varie & Co','Revolut · Spiccioli','Conto Casa','Trade Republic','Contanti'],ce=(V&&V.conti_e)||['Intesa','Revolut','Conto Casa','Trade Republic','Contanti'];
- const ku=(V&&V.cat_u)||['Abbigliamento','Abbonamenti','Alimenti','Altro','Hobby','Lavoro','Regali','Ristoranti','Sanità','Sport','Svago','Trasporti','Viaggi'],ke=(V&&V.cat_e)||['Rimborso','Regalo','Vendita','Altro'];
+ const ku=(V&&V.cat_u)||['Abbigliamento','Abbonamenti','Alimenti','Altro','Hobby','Lavoro','Regali','Ristoranti','Sanità','Sport','Svago','Trasporti','Viaggi'],ke=['Stipendio','Affitto','Altro'];
  const bic=()=> 'bank',cic=o=>CIC[o]||'dot';
  let f='';
  if(t==='g')f=picker('da','bank',W.da?'Da · '+W.da:'','Da quale conto',CONTI_G,W.da,bic)+`<div class="swp">${ic('swap',18)}</div>`+picker('a','bank',W.a?'A · '+W.a:'','Verso quale conto',CONTI_G,W.a,bic);

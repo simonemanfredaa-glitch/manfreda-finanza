@@ -308,7 +308,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const cm=t.closest('[data-cm]');if(cm){const c=UI.cal;c.m+=+cm.dataset.cm;if(c.m<0){c.m=11;c.y--;}if(c.m>11){c.m=0;c.y++;}redrawSheet();return;}
  const dy=t.closest('[data-day]');if(dy){UI.nw.data=dy.dataset.day;UI.pick=null;redrawSheet();return;}
  const nt=t.closest('[data-nt]');if(nt){const W=UI.nw;W.t=nt.dataset.nt;if(W.t==='e'&&W.conto==='Revolut')W.conto='Intesa';if(W.t==='u'&&W.conto==='Intesa'&&W.mode!=='edit')W.conto='Revolut';W.cat='';UI.pick=null;redrawSheet();return;}
- const gk=t.closest('[data-gk]');if(gk&&V&&V.giro){addOp({k:'giro',K:V.giro.K,gk:gk.dataset.gk,on:gk.dataset.on==='1'});return;}});
+ const gk=t.closest('[data-gk]');if(gk&&V&&V.giro&&V.giro.lock){toast('Giroconti di questo mese già registrati nei saldi');return;}if(gk&&V&&V.giro){addOp({k:'giro',K:V.giro.K,gk:gk.dataset.gk,on:gk.dataset.on==='1'});return;}});
 document.addEventListener('input',e=>{const t=e.target;if(!UI.nw)return;if(t.id==='nv'){UI.nw.v=t.value;t.size=Math.max(4,t.value.length);updNew();}else if(t.dataset.f==='nota'||t.dataset.f==='note')UI.nw[t.dataset.f]=t.value;});
 /* accesso */
 function gate(msg,cls){$('root').innerHTML=`<div class="gate"><form class="box" id="lf"><div class="logo">manfreda<i>.</i>spese</div><div class="k">Accedi con lo stesso account del computer.</div>

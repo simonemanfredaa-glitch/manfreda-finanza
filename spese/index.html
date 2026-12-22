@@ -129,7 +129,7 @@ const CIC={Alimenti:'cart',Ristoranti:'fork',Trasporti:'train',Regali:'gift',Reg
 const LID={'Borse':'_borse','Intesa':'intesa','Revolut':'revolut','Conto Casa':'bcc','Contanti':'contanti','Revolut · Varie & Co':'varie','Revolut · Spiccioli':'spiccioli','Trade Republic':'fondo'};
 const SCOL={intesa:'#385623',revolut:'#2E5F8A',scorta:'#2E5F8A',varie:'#2E5F8A',spiccioli:'#2E5F8A',contanti:'#B8920F',bcc:'#1F5470',imposte:'#C4552D',fondo:'#6A3F6E',pac:'#6A3F6E',oro:'#C9A45C',btc:'#E08A2E',bondora:'#5E8C3A'};
 const SGR={Fatture:['imposte'],Spese:['revolut','intesa','contanti','scorta','varie','spiccioli'],Casa:['bcc']};
-const CONTI_G=['Intesa','Revolut','Revolut · Varie & Co','Revolut · Spiccioli','Conto Casa','Contanti','Borse'];
+const CONTI_G=['Intesa','Revolut','Revolut · Varie & Co','Revolut · Spiccioli','Conto Casa','Contanti','Borse'];const lidOf=n=>LID[n]||(V&&V.nomi?Object.keys(V.nomi).find(k=>V.nomi[k]===n)||null:null);
 /* stato */
 let USER=null,V=LS.get('sp_view'),OPS=LS.get('sp_ops')||[],Q=LS.get('sp_q')||[];
 const now=new Date();
@@ -144,10 +144,10 @@ function model(){const P=pending(),Y=V?V.y:now.getFullYear();
  const qids=new Set(Q.map(o=>o.id));
  const eff=(x,sg)=>{if(x.f)return;const M=x.yy===Y?months[x.mm]:null;
   if(M){if(x.t==='u')M.u=r2(M.u+sg*(x.v+(x.sp||0)));else if(x.t==='e')M.e=r2(M.e+sg*x.v);}
-  if(x.x)return;const a=LID[x.c];
+  if(x.x)return;const a=lidOf(x.c);
   if(x.t==='u'&&a){saldi[a]=r2((saldi[a]||0)-sg*(x.v+(x.sp||0)));if(x.sp)saldi.spiccioli=r2((saldi.spiccioli||0)+sg*x.sp);}
   if(x.t==='e'&&a)saldi[a]=r2((saldi[a]||0)+sg*x.v);
-  if(x.t==='g'&&a&&LID[x.a]){saldi[a]=r2((saldi[a]||0)-sg*x.v);saldi[LID[x.a]]=r2((saldi[LID[x.a]]||0)+sg*x.v);}};
+  if(x.t==='g'&&a&&lidOf(x.a)){saldi[a]=r2((saldi[a]||0)-sg*x.v);saldi[lidOf(x.a)]=r2((saldi[lidOf(x.a)]||0)+sg*x.v);}};
  const find=id=>{for(let i=0;i<12;i++){const k=months[i].L.findIndex(z=>String(z.id)===String(id));if(k>=0)return [i,k];}return null;};
  const fromMov=(x,q)=>({id:x.id,t:x.t,v:x.v,n:x.nota||'',c:x.conto,cat:x.cat,a:x.a||'',sp:x.t==='u'?ruR(x.v,x.conto):0,d:x.data,f:0,o:'',x:0,mm:x.m,yy:x.y,q});
  P.forEach(o=>{
@@ -244,7 +244,7 @@ function nuovoHtml(){const W=UI.nw,t=W.t,v=pnum(W.v),sp=t==='u'&&v?ruR(v,W.conto
  const ku=(V&&V.cat_u)||['Abbigliamento','Abbonamenti','Alimenti','Altro','Hobby','Lavoro','Regali','Ristoranti','Sanità','Sport','Svago','Trasporti','Viaggi'],ke=['Stipendio','Affitto','Altro'];
  const bic=()=> 'bank',cic=o=>CIC[o]||'dot';
  let f='';
- if(t==='g')f=picker('da','bank',W.da?'Da · '+W.da:'','Da quale conto',CONTI_G,W.da,bic)+`<div class="swp">${ic('swap',18)}</div>`+picker('a','bank',W.a?'A · '+W.a:'','Verso quale conto',CONTI_G,W.a,bic);
+ if(t==='g')f=picker('da','bank',W.da?'Da · '+W.da:'','Da quale conto',CONTI_G.concat(((V&&V.conti_u)||[]).filter(c=>/^Revolut · /.test(c)&&!CONTI_G.includes(c))),W.da,bic)+`<div class="swp">${ic('swap',18)}</div>`+picker('a','bank',W.a?'A · '+W.a:'','Verso quale conto',CONTI_G.concat(((V&&V.conti_u)||[]).filter(c=>/^Revolut · /.test(c)&&!CONTI_G.includes(c))),W.a,bic);
  else f=picker('conto','bank',W.conto,'Conto',t==='u'?cu:ce,W.conto,bic)+picker('cat',CIC[W.cat]||(t==='u'?'cart':'in'),W.cat,'Categoria',t==='u'?ku:ke,W.cat,cic);
  f+=`<label class="fld">${ic('note')}<input type="text" data-f="nota" placeholder="Descrizione" value="${esc(W.nota)}" autocomplete="off"></label>`;
  f+=`<div class="pw${UI.pick==='data'?' op':''}"><button class="fld${UI.pick==='data'?' op':''}" data-pick="data">${ic('cal')}<span>${dlab(W.data)}</span><span class="cv" style="flex:none;display:flex;color:#8A8478">${ic('chevd',17)}</span></button>`+(UI.pick==='data'?calHtml():'')+'</div>';

@@ -135,7 +135,7 @@ body.lock{overflow:hidden}
 .paper table{width:100%;border-collapse:collapse;margin-top:24px}.paper th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 0;border-bottom:1px solid var(--ink);font-family:Inter;letter-spacing:0;text-transform:none}.paper td{padding:12px 0;border-bottom:1px solid #e3e3e3;font-family:Inter;white-space:normal}.paper td:first-child{font-weight:400}
 .paper .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.paper .kv span:first-child{color:var(--muted)}.paper .tot{border-top:1px solid #e0e0de;padding-top:10px;margin-top:4px;align-items:baseline}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important}body>*{display:none!important}body>#paperov{display:block!important;position:static;background:#fff}#paperov .pb{display:none!important}#paperov .pw2{padding:0;overflow:visible}.pfit{width:auto!important;height:auto!important}.paper{position:static;transform:none!important;box-shadow:none;border-radius:0;width:210mm;min-height:297mm}}
-</style></head><body>
+.sc.pin{animation:pin .26s cubic-bezier(.2,.8,.2,1)}@keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}#vlist{overflow:hidden}</style></head><body>
 <div id="root"><div class="gate"><div class="load"><b>manfreda<i style="font-style:normal;color:#C4552D">.</i>commercialista</b><span>Apro…</span></div></div></div>
 <div class="toast" id="toast"></div>
 <script src="../supabase.js"></script>
@@ -375,6 +375,7 @@ function render(){if(!USER)return;const M=model();document.body.classList.toggle
  const v=UI.view;const body=v==='storico'?storico(M):v==='pvlist'?pvlist(M):v==='pv'?pv(M):v==='cc'?cc():v==='nf'?nf(M):v==='cli'?cli(M):home(M);
  const fab=v==='home'?['nuovafatt','Fattura']:v==='pvlist'?['nuovopv','Preventivo']:v==='cli'?['nuovocli','Cliente']:null;
  $('root').innerHTML=bar()+`<div class="sc">${body}</div>`+(fab?`<button class="fab" data-a="${fab[0]}">${ic('plus',20,2.2)}<span>${fab[1]}</span></button>`:'');
+ {const k=UI.view;if(k!==window._lv){window._lv=k;const sc=document.querySelector('.sc');sc&&sc.classList.add('pin');}}
  let sh=$('sheet');if(UI.sheet){if(!sh){const d=document.createElement('div');d.className='dim';d.id='dim';d.dataset.a='close';document.body.appendChild(d);sh=document.createElement('div');sh.className='sheet';sh.id='sheet';document.body.appendChild(sh);sh.innerHTML=sheetHtml();document.body.classList.add('lock');requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add('in');sh.classList.add('in');}));dragInit(sh);}
   else if(['saldi','fatt','cli'].includes(UI.sheet))redrawSheet();}
  else if(sh)closeSheetEl();

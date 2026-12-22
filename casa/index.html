@@ -287,7 +287,7 @@ function gate(msg,cls){$('root').innerHTML=`<div class="gate"><form class="box" 
 async function start(){$('root').innerHTML='<div class="gate"><div class="load"><b>manfreda<i style="font-style:normal;color:#1F5470">.</i>immobiliare</b><span>Carico i tuoi dati…</span></div></div>';
  await pull();
  if(!V&&!navigator.onLine){$('root').innerHTML='<div class="gate"><div class="load"><b>Casa</b><span>Serve internet la prima volta.</span></div></div>';return;}
- if(!V||!V.months){$('root').innerHTML='<div class="gate"><div class="load"><b>Casa</b><span>Apri una volta l’app sul computer, poi riapri qui.</span></div></div>';return;}
+ if(!V||!V.months){$('root').innerHTML='<div class="gate"><div class="load"><b>Casa</b><span>Apri una volta l’app sul computer: questa pagina si aggiorna da sola.</span></div></div>';setTimeout(start,5000);return;}
  render();flush();}
 async function boot(){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const {data}=await sb.auth.getSession();USER=data&&data.session?data.session.user:null;
